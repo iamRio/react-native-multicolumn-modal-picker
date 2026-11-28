@@ -86,6 +86,8 @@ const MultiColumnModalPickerContent = ({
   column2: legacyColumn2,
   column3: legacyColumn3,
   columns: newColumns,
+  columnTitles,
+  columnTitleStyle,
   showColumnNavigationButtons,
   horizontalPadding,
   itemStyle,
@@ -316,8 +318,12 @@ const MultiColumnModalPickerContent = ({
       resolvedActionButtons === "bottomInline" ||
       isLegacyCancelPosition);
   const showSearchBar = (enableSearch || searchBar) && isSingleColumn;
+  const topActionsBottomPadding = shouldShowTopButtons
+    ? pickerTokens.spacing.lg
+    : 0;
   const controlsHeight =
     (shouldShowTopButtons ? actionButtonHeight : 0) +
+    topActionsBottomPadding +
     (title
       ? titleVerticalPadding * 2 +
         pickerTokens.typography.title +
@@ -436,6 +442,9 @@ const MultiColumnModalPickerContent = ({
   const columns = useMemo<[PickerColumn, PickerColumn?, PickerColumn?]>(
     () => [column1, column2, column3],
     [column1, column2, column3],
+  );
+  const hasColumnTitles = columns.some((column, index) =>
+    Boolean(column?.length && columnTitles?.[index]),
   );
 
   const selectedValues = useMemo<
@@ -756,6 +765,7 @@ const MultiColumnModalPickerContent = ({
                 {
                   backgroundColor: colors.modalBackground,
                   borderRadius: modalBorderRadius,
+                  paddingBottom: topActionsBottomPadding,
                 },
               ]}
             >
@@ -874,6 +884,45 @@ const MultiColumnModalPickerContent = ({
                   searchTextStyle={searchTextStyle}
                   searchValue={searchValue}
                 />
+              )}
+
+              {hasColumnTitles && (
+                <View style={styles.columnTitlesRow}>
+                  {resolvedHPadding !== undefined && resolvedHPadding > 0 && (
+                    <View
+                      style={[
+                        styles.horizontalPaddingSpacer,
+                        { minWidth: resolvedHPadding },
+                      ]}
+                    />
+                  )}
+                  <View style={styles.columnTitlesContainer}>
+                    {columns.map((column, columnIndex) => {
+                      if (!column || column.length === 0) return null;
+
+                      const columnTitle = columnTitles?.[columnIndex];
+                      return (
+                        <View
+                          key={`column-title-${columnIndex}`}
+                          style={styles.columnTitleCell}
+                        >
+                          {columnTitle ? (
+                            <Text
+                              numberOfLines={1}
+                              style={[
+                                styles.columnTitleText,
+                                { color: colors.secondaryText },
+                                columnTitleStyle,
+                              ]}
+                            >
+                              {columnTitle}
+                            </Text>
+                          ) : null}
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
               )}
 
               <View style={[styles.pickerContentRow, { height: pickerHeight }]}>

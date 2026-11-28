@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.4.0] - 2026-11-27
+
+### Added (1.4.0)
+
+- Added the optional `columnTitles` prop to display a title above each non-empty picker column.
+- Added the `columnTitleStyle` prop to customize column-title text styling.
+
+### Changed (1.4.0)
+
+- Refined spacing for top-positioned actions to keep the picker layout balanced on compact screens.
+
 ## [1.3.0] - 2026-11-07
 
 ### Added (1.3.0)

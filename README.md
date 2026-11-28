@@ -154,6 +154,7 @@ const TwoColumnsExample = () => {
         submitButtonText="Apply selection"
         cancelButtonText="Cancel"
         columns={[plans, billingCycles]}
+        columnTitles={["Plan", "Billing cycle"]}
         selectedValues={[plan, billingCycle]}
         itemStyle={{ color: "#F5F8FC", fontSize: 18 }}
         horizontalPadding={0}
@@ -282,6 +283,7 @@ The table summarizes the available props, types, and defaults.
 |                      | `modalPosition`               | `"bottom" \| "center" \| "top"`                                                  | bottom on compact layouts; center wide | Positions the picker and its detached action button. The default is centered in landscape or when the shorter window dimension is at least 600 px. |
 |                      | `visible`                     | `boolean`                                                                        | `required`                             | Controls modal visibility.                                                                                                                         |
 | **Columns & values** | `columns`                     | `readonly [PickerColumn, PickerColumn?, PickerColumn?]`                          | `undefined`                            | Full column set passed as a tuple.                                                                                                                 |
+|                      | `columnTitles`                | `readonly [string?, string?, string?]`                                           | `undefined`                            | Optional titles displayed above the corresponding non-empty columns.                                                                               |
 |                      | `rightInfo`                   | `string`                                                                         | `undefined`                            | Static text displayed to the right side of the picker columns.                                                                                     |
 |                      | `selectedValues`              | `readonly [PickerValue \| null, (PickerValue \| null)?, (PickerValue \| null)?]` | `undefined`                            | Selected values for all columns.                                                                                                                   |
 | **Content**          | `title`                       | `string`                                                                         | `undefined`                            | Optional title shown above the picker.                                                                                                             |
@@ -312,29 +314,30 @@ By default, column navigation buttons are shown only on non-touch Web devices an
 
 ### Styling props
 
-| Category                | Prop                             | Type                                              | Default                        | Purpose                                                                                |
-| ----------------------- | -------------------------------- | ------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
-| **Theme & palette**     | `customColorScheme`              | `Partial<Record<string, Partial<PickerPalette>>>` | `undefined`                    | Overrides colors for built-in or named themes.                                         |
-|                         | `theme`                          | `PickerThemeName`                                 | device theme                   | Selects the base palette; omitted means use the active system theme.                   |
-| **Container & layout**  | `horizontalPadding`              | `number`                                          | `undefined`                    | Horizontal padding around the picker content.                                          |
-|                         | `modalBorderRadius`              | `number`                                          | `10`                           | Border radius of the modal container.                                                  |
-|                         | `titleStyle`                     | `StyleProp<TextStyle>`                            | default title style            | Style for the title text.                                                              |
-| **Columns & selection** | `itemStyle`                      | `StyleProp<TextStyle>`                            | default item style             | Style applied to picker item labels.                                                   |
-|                         | `rightInfoTextStyle`             | `StyleProp<TextStyle>`                            | default right-info style       | Style for the right-side info text.                                                    |
-|                         | `selectionHighlightBorderRadius` | `number`                                          | `10`                           | Corner radius of the selected-row highlight on Android.                                |
-| **Action buttons**      | `actionButtonsBorderRadius`      | `number`                                          | `10`                           | Border radius for buttons outside the modal; integrated buttons keep the modal radius. |
-|                         | `cancelButtonContainerStyle`     | `StyleProp<ViewStyle>`                            | default button container style | Style for the cancel button container.                                                 |
-|                         | `cancelButtonTextStyle`          | `StyleProp<TextStyle>`                            | default button text style      | Style for the cancel button label.                                                     |
-|                         | `submitButtonContainerStyle`     | `StyleProp<ViewStyle>`                            | default button container style | Style for the submit button container.                                                 |
-|                         | `submitButtonTextStyle`          | `StyleProp<TextStyle>`                            | default button text style      | Style for the submit button label.                                                     |
-| **Search field**        | `searchBarBorderRadius`          | `number`                                          | `10`                           | Border radius of the search bar.                                                       |
-|                         | `searchBoxStyle`                 | `StyleProp<ViewStyle>`                            | default search box style       | Style applied to the search input container.                                           |
-|                         | `searchClearButtonBorderRadius`  | `number`                                          | `10`                           | Border radius of the search clear button.                                              |
-|                         | `searchTextStyle`                | `StyleProp<TextStyle>`                            | default search text style      | Style for the search input text.                                                       |
+Style props customize the corresponding text or container. Use `customColorScheme` to change picker colors; it supports separate light, dark, and named themes.
 
-Use `customColorScheme` to customize picker colors.
+| Category                | Prop                             | Type                                              | Purpose                                                                      |
+| ----------------------- | -------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Theme & palette**     | `customColorScheme`              | `Partial<Record<string, Partial<PickerPalette>>>` | Overrides selected colors in built-in or named themes.                       |
+|                         | `theme`                          | `PickerThemeName`                                 | Selects the palette; by default, follows the device's light or dark setting. |
+| **Container & layout**  | `horizontalPadding`              | `number`                                          | Adds horizontal space around the picker columns.                             |
+|                         | `modalBorderRadius`              | `number`                                          | Sets the modal container's corner radius.                                    |
+|                         | `titleStyle`                     | `StyleProp<TextStyle>`                            | Styles the modal title.                                                      |
+| **Columns & selection** | `itemStyle`                      | `StyleProp<TextStyle>`                            | Styles the labels for picker items.                                          |
+|                         | `columnTitleStyle`               | `StyleProp<TextStyle>`                            | Styles titles displayed above picker columns.                                |
+|                         | `rightInfoTextStyle`             | `StyleProp<TextStyle>`                            | Styles the informational text displayed beside a single column.              |
+|                         | `selectionHighlightBorderRadius` | `number`                                          | Sets the selected-row highlight's corner radius on Android.                  |
+| **Action buttons**      | `actionButtonsBorderRadius`      | `number`                                          | Sets the corner radius for buttons outside the modal.                        |
+|                         | `cancelButtonContainerStyle`     | `StyleProp<ViewStyle>`                            | Styles the cancel button's touchable area.                                   |
+|                         | `cancelButtonTextStyle`          | `StyleProp<TextStyle>`                            | Styles the cancel button label.                                              |
+|                         | `submitButtonContainerStyle`     | `StyleProp<ViewStyle>`                            | Styles the submit button's touchable area.                                   |
+|                         | `submitButtonTextStyle`          | `StyleProp<TextStyle>`                            | Styles the submit button label.                                              |
+| **Search field**        | `searchBarBorderRadius`          | `number`                                          | Sets the search field's corner radius.                                       |
+|                         | `searchBoxStyle`                 | `StyleProp<ViewStyle>`                            | Styles the search field container.                                           |
+|                         | `searchClearButtonBorderRadius`  | `number`                                          | Sets the clear-search button's corner radius.                                |
+|                         | `searchTextStyle`                | `StyleProp<TextStyle>`                            | Styles text entered in the search field.                                     |
 
-The Android wheel shows a selected-row highlight. Set `selectionHighlight` in `customColorScheme` and use `selectionHighlightBorderRadius` to style it. On iOS, the native picker controls its own selection appearance.
+The Android wheel shows a selected-row highlight. Set `selectionHighlight` in `customColorScheme` and use `selectionHighlightBorderRadius` to style it. On iOS, the native picker controls its own selection appearance and item alignment.
 
 ### Deprecated aliases
 

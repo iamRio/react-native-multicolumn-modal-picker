@@ -50,6 +50,7 @@ export const pickerTokens = {
   },
   layout: {
     pickerHeight: 216,
+    columnTitleHeight: 36,
     actionButtonMinHeight: 55,
     cancelButtonContainerMarginTop: 10,
     rightInfoMinWidth: 100,

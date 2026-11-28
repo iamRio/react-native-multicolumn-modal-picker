@@ -2,6 +2,7 @@ import * as ReactNative from "react-native";
 import { StyleSheet } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Platform } from "react-native";
+import { pickerTokens } from "../src/constants/tokens";
 import type { WebGlobal } from "../src/types";
 import { getModalInstances, pickerElement, renderPicker } from "./test-utils";
 
@@ -120,6 +121,53 @@ describe("MultiColumnModalPicker responsive layout", () => {
         ({ props }) => StyleSheet.flatten(props.style)?.paddingBottom === 34,
       ),
     ).toHaveLength(1);
+  });
+
+  it("adds bottom spacing inside the modal only when top actions are shown", async () => {
+    const topResult = await renderPicker({ actionButtonsPosition: "top" });
+    const [, topModal] = getModalInstances(topResult.root);
+    const topPickerWrapper = topModal.queryAll(
+      (instance) =>
+        instance.type === "View" &&
+        StyleSheet.flatten(instance.props.style)?.shadowRadius !== undefined,
+    )[0];
+
+    expect(
+      StyleSheet.flatten(topPickerWrapper?.props.style)?.paddingBottom,
+    ).toBe(pickerTokens.spacing.lg);
+
+    const bottomInlineResult = await renderPicker({
+      actionButtonsPosition: "bottomInline",
+    });
+    const [, bottomInlineModal] = getModalInstances(bottomInlineResult.root);
+    const bottomInlinePickerWrapper = bottomInlineModal.queryAll(
+      (instance) =>
+        instance.type === "View" &&
+        StyleSheet.flatten(instance.props.style)?.shadowRadius !== undefined,
+    )[0];
+
+    expect(
+      StyleSheet.flatten(bottomInlinePickerWrapper?.props.style)?.paddingBottom,
+    ).toBe(0);
+  });
+
+  it("reserves top-action bottom spacing in constrained landscape height", async () => {
+    mockWindowDimensions(844, 240);
+    const result = await renderPicker(
+      { actionButtonsPosition: "top" },
+      {
+        frame: { x: 0, y: 0, width: 844, height: 240 },
+        insets: { top: 10, right: 0, bottom: 10, left: 0 },
+      },
+    );
+    const [, modal] = getModalInstances(result.root);
+    const pickerRow = modal.queryAll(
+      (instance) =>
+        instance.type === "View" &&
+        StyleSheet.flatten(instance.props.style)?.height === 144,
+    )[0];
+
+    expect(pickerRow).toBeTruthy();
   });
 
   it("renders bottom inline actions below the picker with a themed separator", async () => {

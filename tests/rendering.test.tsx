@@ -21,4 +21,33 @@ describe("React Native component rendering", () => {
     expect(screen.getAllByLabelText("Cancel")[1]).toBeTruthy();
     expect(screen.getByLabelText("Column 1")).toBeTruthy();
   });
+
+  it("renders titles above their corresponding non-empty columns", async () => {
+    await renderPicker({
+      columns: [
+        [{ label: "Basic", value: "basic" }],
+        [],
+        [{ label: "Monthly", value: "monthly" }],
+      ],
+      columnTitles: ["Plan", "Unused", "Billing cycle"],
+      horizontalPadding: 16,
+    });
+
+    expect(screen.getByText("Plan")).toBeTruthy();
+    expect(screen.getByText("Billing cycle")).toBeTruthy();
+    expect(screen.queryByText("Unused")).toBeNull();
+  });
+
+  it("keeps an untitled column when only some titles are provided", async () => {
+    await renderPicker({
+      columns: [
+        [{ label: "Basic", value: "basic" }],
+        [{ label: "Monthly", value: "monthly" }],
+      ],
+      columnTitles: ["Plan", undefined],
+    });
+
+    expect(screen.getByText("Plan")).toBeTruthy();
+    expect(screen.getByLabelText("Column 2")).toBeTruthy();
+  });
 });

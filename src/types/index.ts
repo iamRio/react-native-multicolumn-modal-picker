@@ -336,6 +336,21 @@ export type MultiColumnModalPickerProps = {
    */
   columns?: readonly [PickerColumn, PickerColumn?, PickerColumn?];
   /**
+   * Optional titles displayed above the corresponding non-empty columns.
+   *
+   * Type: readonly [string?, string?, string?].
+   * Default: no column titles.
+   */
+  columnTitles?: readonly [string?, string?, string?];
+  /**
+   * Text style applied to column titles.
+   *
+   * Type: StyleProp<TextStyle>.
+   * Default: built-in title typography and the active theme's secondary text color.
+   * Supplied styles override these defaults.
+   */
+  columnTitleStyle?: StyleProp<TextStyle>;
+  /**
    * Controls the column navigation buttons. A boolean applies to every column;
    * a tuple can override each column independently. Undefined values use
    * automatic detection (shown only on non-touch Web devices).

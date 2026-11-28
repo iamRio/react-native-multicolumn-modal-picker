@@ -114,6 +114,27 @@ export const styles = StyleSheet.create({
     height: pickerTokens.layout.pickerHeight,
     alignItems: "center",
   },
+  columnTitlesRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    height: pickerTokens.layout.columnTitleHeight,
+  },
+  columnTitlesContainer: {
+    flex: 1,
+    flexDirection: "row",
+    paddingHorizontal: pickerTokens.spacing.sm,
+  },
+  columnTitleCell: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: "center",
+    paddingHorizontal: pickerTokens.spacing.xs,
+  },
+  columnTitleText: {
+    fontSize: pickerTokens.typography.label,
+    fontWeight: pickerTokens.typography.fontWeight.medium,
+    textAlign: "center",
+  },
   pickerColumnsContainer: {
     flex: 1,
     flexDirection: "row",
