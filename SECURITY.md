@@ -15,7 +15,7 @@ Please upgrade to the latest supported release before reporting an issue when po
 
 Please report security vulnerabilities privately. Do not open a public GitHub issue.
 
-- Email: [marcosdelrio.dev@gmail.com](mailto:marcosdelrio.dev@gmail.com)
+- Email: [security@getfores.com](mailto:security@getfores.com)
 - GitHub: [Report a vulnerability privately](https://github.com/iamRio/react-native-multicolumn-modal-picker/security/advisories/new)
 
 Include the affected version, steps to reproduce, and any relevant impact. Please avoid including real users' personal data or publicly sharing details before a fix is available.

@@ -32,7 +32,7 @@ not bring unrelated personal activity within this policy.
 ## Reporting
 
 Report conduct that violates this policy to the project maintainer at
-[marcosdelrio.dev@gmail.com](mailto:marcosdelrio.dev@gmail.com). Please include
+[conduct@getfores.com](mailto:conduct@getfores.com). Please include
 the relevant links or location, what happened, and any context that will help
 with a fair review. Do not report conduct concerns in a public issue or
 discussion.

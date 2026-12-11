@@ -424,7 +424,7 @@ and the project's [Code of Conduct](https://github.com/iamRio/react-native-multi
 
 ## Author
 
-**Marcos Del Río** · [marcosdelrio.dev@gmail.com](mailto:marcosdelrio.dev@gmail.com)
+**Marcos Del Río** · [support@getfores.com](mailto:support@getfores.com)
 
 ## License
 
