@@ -133,8 +133,8 @@ export type MultiColumnModalPickerProps = {
    * @deprecated Since 1.1.0. Use customColorScheme instead.
    *
    * Type: string.
-   * Default: active theme modal background. Applies only to detached cancel
-   * actions and takes precedence over the resolved modal background.
+   * Default: active theme modal background. Applies only to the bottom cancel
+   * action and takes precedence over the resolved modal background.
    */
   cancelButtonBgColor?: string;
   /**
@@ -165,7 +165,7 @@ export type MultiColumnModalPickerProps = {
    *
    * Type: string.
    * Default: active theme selection highlight color. Applied only to the
-   * rendered overlay and when no corresponding custom palette override is provided.
+   * selected row and when no corresponding custom palette override is provided.
    */
   selectionHighlightColor?: string;
   /**
@@ -301,18 +301,18 @@ export type MultiColumnModalPickerProps = {
    *
    * Type: "none" | "slide" | "fade".
    * Default: "slide".
-   * The transition applies to the native modal window, not only the picker
-   * panel. The separate backdrop fades for "slide" and "fade"; it appears and
-   * disappears immediately for "none".
+   * The backdrop fades with "slide" and "fade"; it appears and disappears
+   * immediately with "none". Centered pickers use "fade".
    */
   modalAnimationType?: PickerModalAnimationType;
   /**
-   * Vertical position of the picker and its detached action button.
+   * Vertical position of the picker and its cancel action.
    *
    * Type: "bottom" | "center" | "top".
    * Default: "bottom" on compact layouts and "center" on wide layouts.
    * The responsive default preserves the existing layout. This prop does not
-   * conflict with `actionButtonsPosition`.
+   * conflict with `actionButtonsPosition`. Centered pickers use `"fade"`
+   * regardless of `modalAnimationType`.
    */
   modalPosition?: PickerModalPosition;
   /**
@@ -581,8 +581,8 @@ export type MultiColumnModalPickerProps = {
    */
   onClose: () => void;
   /**
-   * Custom content rendered inside the modal. This is kept for compatibility.
-   * The current picker layout does not render this prop.
+   * Custom content retained for compatibility. It is not rendered by the
+   * current picker layout.
    */
   children?: ReactNode;
 };

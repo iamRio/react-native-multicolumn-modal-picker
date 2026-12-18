@@ -75,7 +75,7 @@ describe("MultiColumnModalPicker", () => {
     expect(onAccept).not.toHaveBeenCalled();
   });
 
-  it("renders bottom and detached action buttons", async () => {
+  it("renders bottom submit and cancel actions", async () => {
     await renderPicker(createProps({ actionButtonsPosition: "bottom" }));
 
     expect(screen.getAllByLabelText("Accept")).toHaveLength(1);

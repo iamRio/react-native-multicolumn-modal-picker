@@ -1,6 +1,6 @@
 {
   "name": "react-native-multicolumn-modal-picker",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "A highly customizable multi-column modal picker for React Native (Android, iOS, and Web).",
   "license": "MIT",
   "author": "Marcos A. Del Río Rodríguez <support@getfores.com>",
@@ -38,6 +38,7 @@
   "bugs": {
     "url": "https://github.com/iamRio/react-native-multicolumn-modal-picker/issues"
   },
+  "packageManager": "pnpm@12.29.0",
   "keywords": [
     "react-native",
     "react native",
@@ -76,14 +77,14 @@
     "searchable-modal-picker"
   ],
   "scripts": {
-    "format": "npx --yes prettier --write .",
-    "format:check": "npx --yes prettier --check .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
-    "lint": "npx --yes oxlint src",
-    "knip": "npx --yes knip",
+    "lint": "oxlint src",
+    "knip": "cross-env KNIP_DISABLE_RAW_TRANSFER=1 knip",
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
-    "validate": "npm run format:check && npm run typecheck && npm run lint && npm run knip && npm run test:coverage",
+    "validate": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm knip && pnpm test:coverage",
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json"
   },
   "peerDependencies": {
@@ -112,7 +113,11 @@
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "^30.0.0",
     "@types/react": "^19.3.0",
+    "cross-env": "10.1.0",
     "jest": "^30.5.2",
+    "knip": "6.56.2",
+    "oxlint": "1.98.0",
+    "prettier": "3.10.3",
     "react": "^19.3.0",
     "react-native": "^0.88.1",
     "test-renderer": "^1.3.1",

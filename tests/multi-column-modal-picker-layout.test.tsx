@@ -125,7 +125,7 @@ describe("MultiColumnModalPicker responsive layout", () => {
 
   it("adds bottom spacing inside the modal only when top actions are shown", async () => {
     const topResult = await renderPicker({ actionButtonsPosition: "top" });
-    const [, topModal] = getModalInstances(topResult.root);
+    const [topModal] = getModalInstances(topResult.root);
     const topPickerWrapper = topModal.queryAll(
       (instance) =>
         instance.type === "View" &&
@@ -139,7 +139,7 @@ describe("MultiColumnModalPicker responsive layout", () => {
     const bottomInlineResult = await renderPicker({
       actionButtonsPosition: "bottomInline",
     });
-    const [, bottomInlineModal] = getModalInstances(bottomInlineResult.root);
+    const [bottomInlineModal] = getModalInstances(bottomInlineResult.root);
     const bottomInlinePickerWrapper = bottomInlineModal.queryAll(
       (instance) =>
         instance.type === "View" &&
@@ -160,7 +160,7 @@ describe("MultiColumnModalPicker responsive layout", () => {
         insets: { top: 10, right: 0, bottom: 10, left: 0 },
       },
     );
-    const [, modal] = getModalInstances(result.root);
+    const [modal] = getModalInstances(result.root);
     const pickerRow = modal.queryAll(
       (instance) =>
         instance.type === "View" &&
@@ -181,7 +181,7 @@ describe("MultiColumnModalPicker responsive layout", () => {
         light: { border: "#444444", divider: "#8A6A9E" },
       },
     });
-    const [, modal] = getModalInstances(result.root);
+    const [modal] = getModalInstances(result.root);
     const actionRow = modal.queryAll(
       (instance) =>
         instance.type === "View" &&
@@ -234,7 +234,7 @@ describe("MultiColumnModalPicker responsive layout", () => {
         showCancelButton,
         showSubmitButton,
       });
-      const [, modal] = getModalInstances(result.root);
+      const [modal] = getModalInstances(result.root);
 
       expect(
         modal.queryAll(
@@ -273,7 +273,7 @@ describe("MultiColumnModalPicker responsive layout", () => {
         light: { border: "#444444", divider: "transparent" },
       },
     });
-    const [, topModal] = getModalInstances(topResult.root);
+    const [topModal] = getModalInstances(topResult.root);
     const topSeparators = topModal.queryAll(
       (instance) =>
         instance.type === "View" &&
@@ -295,7 +295,7 @@ describe("MultiColumnModalPicker responsive layout", () => {
         light: { border: "#444444", divider: "transparent" },
       },
     });
-    const [, bottomModal] = getModalInstances(bottomResult.root);
+    const [bottomModal] = getModalInstances(bottomResult.root);
     const submitSeparator = bottomModal.queryAll(
       (instance) =>
         StyleSheet.flatten(instance.props.style)?.borderTopWidth ===
@@ -392,20 +392,105 @@ describe("MultiColumnModalPicker responsive layout", () => {
     expect(screen.getByDisplayValue("")).toBeTruthy();
   });
 
-  it("uses the native slide and fades a backdrop outside the modal", async () => {
+  it("uses one native modal for the centered picker and backdrop", async () => {
+    const result = await renderPicker({ modalPosition: "center" });
+
+    expect(getModalInstances(result.root)).toHaveLength(1);
+  });
+
+  it("shows the separate overlay and picker modals together", async () => {
+    const result = await render(pickerElement({ modalPosition: "bottom" }));
+    const modals = getModalInstances(result.root);
+    const [overlayModal, pickerModal] = modals;
+
+    expect(modals).toHaveLength(2);
+    expect(overlayModal?.props.visible).toBe(true);
+    expect(pickerModal?.props.visible).toBe(true);
+  });
+
+  it("does not start an overlay animation when initially hidden", async () => {
     const timingSpy = jest
       .spyOn(ReactNative.Animated, "timing")
       .mockReturnValue(completedAnimation());
-    const result = await renderPicker();
+    const result = await renderPicker({
+      visible: false,
+      modalPosition: "bottom",
+    });
+
+    expect(timingSpy).not.toHaveBeenCalled();
+    expect(getModalInstances(result.root)).toHaveLength(0);
+  });
+
+  it("handles overlay close requests only while the picker is visible", async () => {
+    const onCancel = jest.fn();
+    const onClose = jest.fn();
+    const result = await renderPicker({
+      modalPosition: "bottom",
+      onCancel,
+      onClose,
+    });
+    const [overlayModal] = getModalInstances(result.root);
+    const requestClose = overlayModal?.props.onRequestClose;
+    if (typeof requestClose !== "function") {
+      throw new Error("Overlay modal close handler was not rendered.");
+    }
+
+    await fireEvent(overlayModal, "requestClose");
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    await result.rerender(
+      pickerElement({
+        visible: false,
+        modalPosition: "bottom",
+        onCancel,
+        onClose,
+      }),
+    );
+    requestClose();
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores stale overlay show events after hiding or centering the picker", async () => {
+    const result = await renderPicker({ modalPosition: "bottom" });
+    const [overlayModal] = getModalInstances(result.root);
+    const showOverlay = overlayModal?.props.onShow;
+    if (typeof showOverlay !== "function") {
+      throw new Error("Overlay modal show handler was not rendered.");
+    }
+
+    await result.rerender(
+      pickerElement({ visible: false, modalPosition: "bottom" }),
+    );
+    showOverlay();
+
+    expect(getModalInstances(result.root)).toHaveLength(0);
+
+    await result.rerender(
+      pickerElement({ visible: true, modalPosition: "center" }),
+    );
+    showOverlay();
+
+    expect(getModalInstances(result.root)).toHaveLength(1);
+  });
+
+  it("uses slide and fades the backdrop", async () => {
+    const timingSpy = jest
+      .spyOn(ReactNative.Animated, "timing")
+      .mockReturnValue(completedAnimation());
+    const result = await renderPicker({ modalPosition: "bottom" });
     const [overlayModal, modal] = getModalInstances(result.root);
-    const backdrop = result.root?.queryAll(
+    const backdrop = overlayModal?.queryAll(
       (instance) =>
         instance.type === "View" &&
         instance.props.pointerEvents === "none" &&
         StyleSheet.flatten(instance.props.style).position === "absolute",
     )[0];
 
-    expect(overlayModal).toBeTruthy();
+    expect(overlayModal?.props.animationType).toBe("none");
     expect(modal).toBeTruthy();
     expect(modal.props.animationType).toBe("slide");
     expect(backdrop).toBeTruthy();
@@ -413,7 +498,9 @@ describe("MultiColumnModalPicker responsive layout", () => {
       1,
     ]);
 
-    await result.rerender(pickerElement({ visible: false }));
+    await result.rerender(
+      pickerElement({ visible: false, modalPosition: "bottom" }),
+    );
 
     expect(timingSpy.mock.calls.map(([, config]) => config.toValue)).toEqual([
       1, 0,
@@ -421,13 +508,15 @@ describe("MultiColumnModalPicker responsive layout", () => {
     expect(getModalInstances(result.root)).toHaveLength(0);
   });
 
-  it("uses the native fade and fades the backdrop with it", async () => {
+  it("keeps the picker fade independent from the overlay fade", async () => {
     const timingSpy = jest
       .spyOn(ReactNative.Animated, "timing")
       .mockReturnValue(completedAnimation());
-    const result = await renderPicker({ modalAnimationType: "fade" });
-    const modals = getModalInstances(result.root);
-    const [overlayModal, modal] = modals;
+    const result = await renderPicker({
+      modalPosition: "bottom",
+      modalAnimationType: "fade",
+    });
+    const [overlayModal, modal] = getModalInstances(result.root);
 
     expect(overlayModal?.props.animationType).toBe("none");
     expect(modal?.props.animationType).toBe("fade");
@@ -436,7 +525,11 @@ describe("MultiColumnModalPicker responsive layout", () => {
     ]);
 
     await result.rerender(
-      pickerElement({ visible: false, modalAnimationType: "fade" }),
+      pickerElement({
+        visible: false,
+        modalPosition: "bottom",
+        modalAnimationType: "fade",
+      }),
     );
 
     expect(timingSpy.mock.calls.map(([, config]) => config.toValue)).toEqual([
@@ -444,36 +537,57 @@ describe("MultiColumnModalPicker responsive layout", () => {
     ]);
   });
 
-  it("shows and hides the backdrop without animation when animation type is none", async () => {
+  it("uses fade for a centered picker and fades the native backdrop", async () => {
     const timingSpy = jest
       .spyOn(ReactNative.Animated, "timing")
       .mockReturnValue(completedAnimation());
-    const result = await renderPicker({ modalAnimationType: "none" });
-    const modals = getModalInstances(result.root);
-    const [overlayModal, modal] = modals;
+    const result = await renderPicker({
+      modalPosition: "center",
+      modalAnimationType: "slide",
+    });
+    const [modal] = getModalInstances(result.root);
+
+    expect(modal?.props.animationType).toBe("fade");
+    expect(timingSpy).not.toHaveBeenCalled();
+
+    await result.rerender(
+      pickerElement({
+        visible: false,
+        modalPosition: "center",
+        modalAnimationType: "slide",
+      }),
+    );
+
+    expect(timingSpy).not.toHaveBeenCalled();
+  });
+
+  it("fades the overlay even when picker animation is none", async () => {
+    const timingSpy = jest
+      .spyOn(ReactNative.Animated, "timing")
+      .mockReturnValue(completedAnimation());
+    const result = await renderPicker({
+      modalPosition: "bottom",
+      modalAnimationType: "none",
+    });
+    const [overlayModal, modal] = getModalInstances(result.root);
 
     expect(overlayModal?.props.animationType).toBe("none");
     expect(modal?.props.animationType).toBe("none");
-    expect(timingSpy).not.toHaveBeenCalled();
+    expect(timingSpy.mock.calls.map(([, config]) => config.toValue)).toEqual([
+      1,
+    ]);
 
     await result.rerender(
-      pickerElement({ visible: false, modalAnimationType: "none" }),
+      pickerElement({
+        visible: false,
+        modalPosition: "bottom",
+        modalAnimationType: "none",
+      }),
     );
 
-    expect(timingSpy).not.toHaveBeenCalled();
-    expect(getModalInstances(result.root)).toHaveLength(0);
-  });
-
-  it("ignores a late overlay show callback after dismissal", async () => {
-    const result = await renderPicker({ modalAnimationType: "none" });
-    const overlayModal = getModalInstances(result.root)[0];
-    const onShow = overlayModal.props.onShow;
-
-    await result.rerender(
-      pickerElement({ visible: false, modalAnimationType: "none" }),
-    );
-    onShow();
-
+    expect(timingSpy.mock.calls.map(([, config]) => config.toValue)).toEqual([
+      1, 0,
+    ]);
     expect(getModalInstances(result.root)).toHaveLength(0);
   });
 
@@ -485,7 +599,9 @@ describe("MultiColumnModalPicker responsive layout", () => {
     "positions the picker at %s",
     async (modalPosition, justifyContent) => {
       const result = await renderPicker({ modalPosition });
-      const [, modal] = getModalInstances(result.root);
+      const modals = getModalInstances(result.root);
+      const modal = modals[modals.length - 1];
+      expect(modals).toHaveLength(modalPosition === "center" ? 1 : 2);
       const positionedContainer = modal.queryAll(
         (instance) =>
           instance.type === "View" &&
@@ -506,31 +622,23 @@ describe("MultiColumnModalPicker responsive layout", () => {
         insets: { top: 59, right: 0, bottom: 34, left: 0 },
       },
     );
-    const [overlayModal, pickerModal] = getModalInstances(result.root);
+    const modals = getModalInstances(result.root);
+    const pickerModal = modals[modals.length - 1];
     const pickerContainer = pickerModal.queryAll(
       (instance) =>
         instance.type === "View" &&
         StyleSheet.flatten(instance.props.style)?.justifyContent ===
           "flex-start",
     )[0];
-    const overlayContainer = overlayModal.queryAll(
-      (instance) =>
-        instance.type === "View" &&
-        StyleSheet.flatten(instance.props.style)?.flex === 1,
-    )[0];
-
     expect(StyleSheet.flatten(pickerContainer.props.style)?.paddingTop).toBe(
       59,
     );
-    expect(
-      StyleSheet.flatten(overlayContainer.props.style)?.paddingTop,
-    ).toBeUndefined();
   });
 
   it("preserves centered positioning on wide layouts unless overridden", async () => {
     mockWindowDimensions(844, 390, 1);
     const defaultResult = await renderPicker({}, landscapeMetrics);
-    const [, defaultModal] = getModalInstances(defaultResult.root);
+    const [defaultModal] = getModalInstances(defaultResult.root);
 
     expect(
       defaultModal.queryAll(
@@ -545,7 +653,7 @@ describe("MultiColumnModalPicker responsive layout", () => {
       { modalPosition: "bottom" },
       landscapeMetrics,
     );
-    const [, bottomModal] = getModalInstances(bottomResult.root);
+    const [bottomModal] = getModalInstances(bottomResult.root);
 
     expect(
       bottomModal.queryAll(
@@ -555,17 +663,5 @@ describe("MultiColumnModalPicker responsive layout", () => {
             "flex-end",
       ),
     ).not.toHaveLength(0);
-  });
-
-  it("presents the picker only after the overlay modal is shown", async () => {
-    const result = await render(pickerElement());
-    const [overlayModal] = getModalInstances(result.root);
-
-    expect(overlayModal).toBeTruthy();
-    expect(getModalInstances(result.root)).toHaveLength(1);
-
-    await fireEvent(overlayModal, "show");
-
-    expect(getModalInstances(result.root)).toHaveLength(2);
   });
 });

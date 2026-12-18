@@ -24,6 +24,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type {
   MultiColumnModalPickerProps,
+  PickerModalAnimationType,
   PickerModalPosition,
   PickerColumn,
   PickerValue,
@@ -125,20 +126,33 @@ const MultiColumnModalPickerContent = ({
 }: MultiColumnModalPickerProps) => {
   const resolvedSearchMaxLength = validateSearchMaxLength(searchMaxLength);
   const searchRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const {
+    height: windowHeight,
+    width: windowWidth,
+    fontScale,
+  } = useWindowDimensions();
+  const isLandscape = windowWidth > windowHeight;
+  const isWideScreen =
+    isLandscape || Math.min(windowWidth, windowHeight) >= 600;
+  const resolvedModalPosition: PickerModalPosition =
+    modalPosition ?? (isWideScreen ? "center" : "bottom");
+  const usesNativeBackdrop = resolvedModalPosition === "center";
+  const resolvedModalAnimationType: PickerModalAnimationType =
+    usesNativeBackdrop ? "fade" : modalAnimationType;
   const overlayOpacity = useRef(
-    new Animated.Value(visible && modalAnimationType === "none" ? 1 : 0),
+    new Animated.Value(usesNativeBackdrop ? 1 : 0),
   ).current;
   const overlayAnimationId = useRef(0);
   const overlayModalPresented = useRef(false);
-  const overlayModalVisibleRef = useRef(visible);
   const visibleRef = useRef(visible);
+  const usesNativeBackdropRef = useRef(usesNativeBackdrop);
   const colorScheme = useColorScheme();
   const [isTouchOrHybridDevice, setIsTouchOrHybridDevice] = useState(false);
-  const [overlayModalVisible, setOverlayModalVisible] = useState(visible);
-  const [pickerModalVisible, setPickerModalVisible] = useState(false);
+  const [overlayModalVisible, setOverlayModalVisible] = useState(false);
   useLayoutEffect(() => {
     visibleRef.current = visible;
-  }, [visible]);
+    usesNativeBackdropRef.current = usesNativeBackdrop;
+  }, [usesNativeBackdrop, visible]);
   useEffect(() => {
     if (Platform.OS !== "web") return;
 
@@ -184,16 +198,6 @@ const MultiColumnModalPickerContent = ({
     };
   }, []);
   const insets = useSafeAreaInsets();
-  const {
-    height: windowHeight,
-    width: windowWidth,
-    fontScale,
-  } = useWindowDimensions();
-  const isLandscape = windowWidth > windowHeight;
-  const isWideScreen =
-    isLandscape || Math.min(windowWidth, windowHeight) >= 600;
-  const resolvedModalPosition: PickerModalPosition =
-    modalPosition ?? (isWideScreen ? "center" : "bottom");
   const modalVerticalAlignment = modalPositionAlignment[resolvedModalPosition];
   const actionButtonHeight = isLandscape
     ? Math.max(
@@ -397,47 +401,42 @@ const MultiColumnModalPickerContent = ({
 
     overlayOpacity.stopAnimation();
 
-    if (visible) {
-      overlayModalVisibleRef.current = true;
-      setOverlayModalVisible(true);
-      setPickerModalVisible(
-        Platform.OS === "web" || overlayModalPresented.current,
-      );
-      if (modalAnimationType === "none") {
-        overlayOpacity.setValue(1);
-      } else {
-        Animated.timing(overlayOpacity, {
-          toValue: 1,
-          duration: 220,
-          useNativeDriver: Platform.OS !== "web",
-        }).start();
-      }
-    } else if (modalAnimationType === "none") {
-      overlayOpacity.setValue(0);
-      overlayModalVisibleRef.current = false;
-      overlayModalPresented.current = false;
-      setPickerModalVisible(false);
+    if (usesNativeBackdrop) {
+      overlayOpacity.setValue(1);
       setOverlayModalVisible(false);
+    } else if (visible) {
+      setOverlayModalVisible(true);
+      overlayOpacity.setValue(0);
+      Animated.timing(overlayOpacity, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: Platform.OS !== "web",
+      }).start();
     } else {
+      if (!overlayModalPresented.current) {
+        overlayOpacity.setValue(0);
+        setOverlayModalVisible(false);
+        return;
+      }
+
       Animated.timing(overlayOpacity, {
         toValue: 0,
         duration: 180,
         useNativeDriver: Platform.OS !== "web",
       }).start(({ finished }) => {
         if (finished && animationId === overlayAnimationId.current) {
-          overlayModalVisibleRef.current = false;
-          overlayModalPresented.current = false;
+          overlayOpacity.setValue(0);
           setOverlayModalVisible(false);
+          overlayModalPresented.current = false;
         }
       });
-      setPickerModalVisible(false);
     }
 
     return () => {
       overlayAnimationId.current += 1;
       overlayOpacity.stopAnimation();
     };
-  }, [modalAnimationType, overlayOpacity, visible]);
+  }, [overlayOpacity, usesNativeBackdrop, visible]);
 
   const columns = useMemo<[PickerColumn, PickerColumn?, PickerColumn?]>(
     () => [column1, column2, column3],
@@ -682,9 +681,9 @@ const MultiColumnModalPickerContent = ({
   }, [searchColumnIndex]);
 
   const handleOverlayModalShow = useCallback(() => {
-    if (!overlayModalVisibleRef.current) return;
+    if (!visibleRef.current || usesNativeBackdropRef.current) return;
+
     overlayModalPresented.current = true;
-    if (visibleRef.current) setPickerModalVisible(true);
   }, []);
 
   const handleOverlayModalRequestClose = useCallback(() => {
@@ -693,38 +692,48 @@ const MultiColumnModalPickerContent = ({
 
   return (
     <>
-      <Modal
-        animationType="none"
-        transparent
-        visible={overlayModalVisible}
-        statusBarTranslucent={Platform.OS === "android"}
-        navigationBarTranslucent={Platform.OS === "android"}
-        onShow={handleOverlayModalShow}
-        onRequestClose={handleOverlayModalRequestClose}
-      >
-        <View
-          pointerEvents="none"
-          accessible={false}
-          importantForAccessibility="no"
-          style={styles.modalContentContainer}
+      {!usesNativeBackdrop && (
+        <Modal
+          animationType="none"
+          transparent
+          visible={visible || overlayModalVisible}
+          statusBarTranslucent={Platform.OS === "android"}
+          navigationBarTranslucent={Platform.OS === "android"}
+          onShow={handleOverlayModalShow}
+          onRequestClose={handleOverlayModalRequestClose}
         >
-          <Animated.View
+          <View
             pointerEvents="none"
-            style={[
-              styles.modalBackdrop,
-              { backgroundColor: colors.overlay, opacity: overlayOpacity },
-            ]}
-          />
-        </View>
-      </Modal>
+            accessible={false}
+            importantForAccessibility="no"
+            style={styles.modalContentContainer}
+          >
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.modalBackdrop,
+                { backgroundColor: colors.overlay, opacity: overlayOpacity },
+              ]}
+            />
+          </View>
+        </Modal>
+      )}
       <Modal
-        animationType={modalAnimationType}
+        animationType={resolvedModalAnimationType}
         transparent
-        visible={pickerModalVisible}
+        visible={visible}
         statusBarTranslucent={Platform.OS === "android"}
         navigationBarTranslucent={Platform.OS === "android"}
         onRequestClose={handleCancel}
       >
+        {usesNativeBackdrop && (
+          <View
+            pointerEvents="none"
+            accessible={false}
+            importantForAccessibility="no"
+            style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}
+          />
+        )}
         <KeyboardAvoidingView
           behavior="padding"
           enabled={showSearchBar}

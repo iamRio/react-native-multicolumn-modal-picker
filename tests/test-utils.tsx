@@ -35,11 +35,13 @@ export const renderPicker = (
 ) =>
   render(pickerElement(props, metrics)).then(async (result) => {
     const showOverlayModal = async () => {
-      const overlayModal = getModalInstances(result.root)[0];
+      const overlayModal = getModalInstances(result.root).find(
+        (instance) => typeof instance.props.onShow === "function",
+      );
       if (overlayModal) await fireEvent(overlayModal, "show");
     };
 
-    if (props.visible !== false) await showOverlayModal();
+    await showOverlayModal();
 
     return {
       ...result,
