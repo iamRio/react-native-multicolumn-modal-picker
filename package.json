@@ -112,6 +112,7 @@
     "@react-native/jest-preset": "0.88.1",
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "^30.0.0",
+    "@types/node": "^24.0.0",
     "@types/react": "^19.3.0",
     "cross-env": "10.1.0",
     "jest": "^30.5.2",
