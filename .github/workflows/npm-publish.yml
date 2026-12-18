@@ -96,7 +96,13 @@ jobs:
           if [ "$EVENT_NAME" = "push" ] &&
              [ "$REF" = "refs/heads/$DEFAULT_BRANCH" ] &&
              [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
-            previous_version="$(git show "$BEFORE_SHA:package.json" | node -e "let input=''; process.stdin.on('data', chunk => input += chunk).on('end', () => process.stdout.write(JSON.parse(input).version))")"
+            latest_release_tag="$(git tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)"
+            if [ -z "$latest_release_tag" ]; then
+              echo "No versioned release tag was found." >&2
+              exit 1
+            fi
+
+            previous_version="$(git show "$latest_release_tag:package.json" | node -e "let input=''; process.stdin.on('data', chunk => input += chunk).on('end', () => process.stdout.write(JSON.parse(input).version))")"
 
             if [ "$previous_version" != "$package_version" ]; then
               commit_messages="$(git log --format=%B "$BEFORE_SHA..$HEAD_SHA")"
